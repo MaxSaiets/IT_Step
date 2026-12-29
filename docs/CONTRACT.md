@@ -8,8 +8,11 @@ Node 22, ES-модулі, без зовнішніх залежностей і б
 | Файл | Призначення |
 |---|---|
 | `public/shared/plan.js` | чиста логіка для браузера й сервера, без DOM і Node API |
-| `lib/service.js` | бізнес-логіка сервера, AI передається параметром |
-| `lib/openai.js` | виклик OpenAI через `fetch` |
+| `public/shared/service.js` | промпти, перевірка відповіді AI, повтор; працює на сервері й у браузері, AI передається параметром |
+| `public/shared/claude.js` | AI через Claude, коли сторінку відкрито на claude.ai: без ключа й сервера |
+| `lib/service.js` | HTTP-обгортка та ліміт запитів |
+| `lib/provider.js` | вибір AI на сервері: `GEMINI_API_KEY`, інакше `OPENAI_API_KEY` |
+| `lib/gemini.js`, `lib/openai.js` | виклики Gemini та OpenAI через `fetch` |
 | `api/generate.js`, `api/regenerate.js` | тонкі функції Vercel |
 | `server.js` | локальний сервер: статика з `public/` і ті самі `/api/*` |
 | `public/index.html`, `public/app.js`, `public/styles.css` | інтерфейс |
@@ -81,7 +84,7 @@ plan = {
 
 ## Безпека
 
-- `OPENAI_API_KEY` читає лише `lib/openai.js` із середовища. Модель: `OPENAI_MODEL`.
+- Ключі `GEMINI_API_KEY` і `OPENAI_API_KEY` читає лише код у `lib/` із середовища. Моделі: `GEMINI_MODELS` (через кому, за пріоритетом), `OPENAI_MODEL`.
 - Користувацький текст у промпті відокремлений і позначений як дані, а не інструкції.
 - Інтерфейс виводить дані через `textContent` / `value`, без `innerHTML`.
 - Тіло запиту понад 100 КБ відхиляється.

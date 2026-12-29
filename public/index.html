@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генератор плану уроку</title>
+  <meta name="claude:search" content="Генератор плану уроку українською мовою для вчителів і викладачів. Вкажіть предмет, тему, вік учнів, рівень і тривалість, і AI складе план за етапами з хвилинами, питаннями та домашнім завданням. План можна редагувати на місці, перегенерувати окремий етап, перевірити за п’ятьма правилами й скопіювати. Lesson plan generator in Ukrainian.">
+  <meta name="description" content="Поетапний план уроку за темою, віком учнів і тривалістю. Можна редагувати, перевірити й скопіювати.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f4b8f'/%3E%3Cpath d='M4 5h3M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-view="form">
+
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5" /></symbol>
+  <symbol id="i-cross" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.2v2.9h-2.9" /></symbol>
+</svg>
+
+<div class="screen">
+  <header class="topbar">
+    <div class="topbar-in">
+      <span class="brand">Генератор плану уроку</span>
+      <button type="button" class="btn btn-quiet" id="to-form" hidden>Змінити параметри</button>
+      <button type="button" class="btn btn-quiet" id="to-plan" hidden>Повернутися до плану</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="form-view" class="start" aria-labelledby="start-title">
+      <div class="intro">
+        <h1 id="start-title">Від теми до плану уроку</h1>
+        <p class="lead">Вкажіть тему, вік учнів і тривалість. AI складе план за етапами, а ви його перевірите, відредагуєте й візьмете на урок.</p>
+      </div>
+
+      <form id="form" class="sheet" novalidate aria-labelledby="form-title">
+        <div class="form-head">
+          <h2 id="form-title">Ваш урок</h2>
+          <button type="button" class="btn btn-link" id="fill">Заповнити приклад</button>
+        </div>
+
+        <fieldset id="fields" class="fields">
+          <legend class="vh">Параметри уроку</legend>
+
+          <div class="field half" data-field="subject">
+            <label for="f-subject">Предмет</label>
+            <input id="f-subject" name="subject" type="text" autocomplete="off" aria-required="true" aria-describedby="e-subject">
+            <p class="error" id="e-subject" hidden></p>
+          </div>
+
+          <div class="field half" data-field="audience">
+            <label for="f-audience">Вік учнів</label>
+            <select id="f-audience" name="audience" aria-required="true" aria-describedby="e-audience"></select>
+            <p class="error" id="e-audience" hidden></p>
+          </div>
+
+          <div class="field" data-field="topic">
+            <label for="f-topic">Тема уроку</label>
+            <input id="f-topic" name="topic" type="text" autocomplete="off" aria-required="true" aria-describedby="e-topic">
+            <p class="error" id="e-topic" hidden></p>
+          </div>
+
+          <div class="field" data-field="duration">
+            <label for="f-duration">Тривалість, хвилин</label>
+            <div class="duration">
+              <input id="f-duration" name="duration" type="number" inputmode="numeric" min="20" max="180" step="1" value="60" aria-required="true" aria-describedby="e-duration">
+              <div class="picks" role="group" aria-label="Швидкий вибір тривалості">
+                <button type="button" class="pick" data-min="45">45</button>
+                <button type="button" class="pick" data-min="60">60</button>
+                <button type="button" class="pick" data-min="90">90</button>
+              </div>
+            </div>
+            <p class="error" id="e-duration" hidden></p>
+          </div>
+
+          <div class="field" data-field="level" role="radiogroup" aria-labelledby="l-level" aria-describedby="e-level" aria-required="true">
+            <span class="label" id="l-level">Рівень групи</span>
+            <div class="segmented" id="levels"></div>
+            <p class="error" id="e-level" hidden></p>
+          </div>
+
+          <div class="field half" data-field="format" role="radiogroup" aria-labelledby="l-format" aria-describedby="e-format" aria-required="true">
+            <span class="label" id="l-format">Формат</span>
+            <div class="segmented" id="formats"></div>
+            <p class="error" id="e-format" hidden></p>
+          </div>
+
+          <div class="field half" data-field="students">
+            <label for="f-students">Кількість учнів <span class="optional">необов’язково</span></label>
+            <input id="f-students" name="students" type="number" inputmode="numeric" min="1" max="40" step="1" aria-describedby="e-students">
+            <p class="error" id="e-students" hidden></p>
+          </div>
+
+          <div class="field" data-field="notes">
+            <label for="f-notes">Побажання або матеріал <span class="optional">необов’язково</span></label>
+            <textarea id="f-notes" name="notes" rows="2" aria-describedby="h-notes e-notes"></textarea>
+            <p class="hint" id="h-notes">Не вказуйте імена та інші персональні дані учнів.</p>
+            <p class="error" id="e-notes" hidden></p>
+          </div>
+        </fieldset>
+
+        <p class="hint replace-note" id="replace-note" hidden>Новий план замінить поточний разом із вашими правками.</p>
+        <button type="submit" class="btn btn-primary" id="submit">Створити план</button>
+
+        <div class="progress" id="progress" tabindex="-1" role="group" aria-label="Створення плану" hidden>
+          <div class="bar" aria-hidden="true"><span></span></div>
+          <div class="progress-row">
+            <div>
+              <p>AI складає план. Зазвичай це триває 30–40 секунд.</p>
+              <p class="hint" id="consent-note" hidden>Першого разу Claude може попросити дозвіл. Підтвердьте його, щоб продовжити.</p>
+              <p class="hint">Минуло <span id="elapsed">0</span> с</p>
+            </div>
+            <button type="button" class="btn btn-quiet" id="cancel">Скасувати</button>
+          </div>
+        </div>
+
+        <div class="alert" id="form-alert" tabindex="-1" role="alert" hidden>
+          <p class="alert-title" id="alert-title"></p>
+          <p id="alert-text"></p>
+          <button type="button" class="btn btn-quiet" id="alert-sample">Відкрити готовий приклад</button>
+        </div>
+      </form>
+
+      <aside class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Так виглядає результат</h2>
+        <p class="preview-topic" id="preview-topic"></p>
+        <div id="preview-line"></div>
+        <ol class="preview-stages" id="preview-stages"></ol>
+        <button type="button" class="btn btn-quiet" id="open-sample">Відкрити приклад плану</button>
+      </aside>
+    </section>
+
+    <section id="plan-view" class="plan" tabindex="-1" aria-labelledby="plan-heading" hidden>
+      <h1 class="vh" id="plan-heading">План уроку</h1>
+      <div class="notice" id="notice"><strong id="notice-title"></strong> <span id="notice-text"></span></div>
+      <div class="plan-grid">
+        <div class="plan-top sheet" id="plan-top"></div>
+        <aside class="side">
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copy">Скопіювати</button>
+            <button type="button" class="btn btn-quiet" id="print">Друк / PDF</button>
+          </div>
+          <section class="quality" aria-labelledby="quality-title">
+            <h2 id="quality-title">Перевірка плану</h2>
+            <p class="quality-sum" id="quality-sum"></p>
+            <ul id="quality-list"></ul>
+            <p class="hint">Рахує звичайний код, а не AI. Оновлюється після кожної правки.</p>
+          </section>
+        </aside>
+        <div class="plan-body sheet" id="plan-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">Для роботи сторінки увімкніть JavaScript.</p></noscript>
+</div>
+
+<dialog id="copy-dialog" aria-labelledby="copy-dialog-title">
+  <h2 id="copy-dialog-title">Скопіюйте текст вручну</h2>
+  <p>Браузер не дав доступу до буфера обміну. Текст уже виділено: натисніть Ctrl+C або ⌘C.</p>
+  <textarea id="copy-text" readonly rows="12" aria-label="Текст плану"></textarea>
+  <form method="dialog"><button class="btn btn-primary">Закрити</button></form>
+</dialog>
+
+<div id="status" class="vh" role="status" aria-live="polite"></div>
+<article id="print-view" lang="uk"></article>
+
+</body>
+</html>
